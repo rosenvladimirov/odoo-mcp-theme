@@ -31,6 +31,11 @@
            не мърда; пресет с > 0 го връща */
         opacity: var(--mcp-navbar-scan-opacity);
         mix-blend-mode: screen;
+        /* 252.1: движи се фонът, не слоят — с transform ивицата излизаше
+           вдясно от лентата и страницата получаваше хоризонтален скрол на
+           всеки цикъл (и при opacity 0) */
+        background-size: 300% 100%;
+        background-repeat: no-repeat;
         animation: mcp-navbar-scan 6s linear infinite;
         z-index: 0;
     }
@@ -148,8 +153,10 @@
 }
 
 @keyframes mcp-navbar-scan {
-    0%   { transform: translateX(-100%); }
-    100% { transform: translateX(100%);  }
+    /* фонът е 3× по-широк: при 100% върхът е вляво извън лентата, при 0% —
+       вдясно извън нея; слоят остава в рамката (inset: 0) */
+    0%   { background-position: 100% 0; }
+    100% { background-position: 0% 0;   }
 }
 
 /* уважение към намалено движение */

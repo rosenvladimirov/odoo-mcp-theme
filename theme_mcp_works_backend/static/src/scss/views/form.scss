@@ -562,8 +562,19 @@
 }
 
 /* ── Sheet title row + breadcrumb-style eyebrow ─────────────── */
+/* 06.12.2026 (Клаудчо): `input` тук е БЕЗ отметките и радиотата.
+   `move_type` на фактурата (widget="receipt_selector", наследник на RadioField)
+   стои ВЪТРЕ в .oe_title — account/views/account_move_views.xml:985.
+   Bootstrap прави .form-check-input с `width/height: 1em`, тоест кръгът
+   ставаше 28×28px (--mcp-fs-title) до етикет, който си оставаше 13px:
+   измерено по снимката на Росен — радио 28px, височина на главната буква
+   10px, центърът на кръга 10px под центъра на текста. Отгоре на това
+   .form-check смята `padding-left: 1.5em` по СВОЯ шрифт (~21px), а входът
+   е 28px с `margin-left: -1.5em` → кръгът излиза ~7px извън кутията си и
+   опира съседния етикет. Изключването е същото като в widgets/inputs.scss
+   и в правилото за групите по-долу. */
 .o_form_view .oe_title h1,
-.o_form_view .oe_title .o_field_widget input {
+.o_form_view .oe_title .o_field_widget input:not([type="checkbox"]):not([type="radio"]) {
     /* UI шрифт, 500, шрифтов токен (следва --mcp-font-scale; калибрираните
        28px — EE 33.6 е решение на Росен); разделяме с въздух, не с черта */
     font-family: var(--mcp-form-title-font) !important;
@@ -1047,6 +1058,25 @@
     padding: 0 var(--mcp-list-cell-pad-x-sm) !important;
     vertical-align: middle !important;
     overflow: hidden !important;
+}
+
+/* 🚨 06.12.2026 (Клаудчо): хедърът следва клетките, иначе колоните се разминават.
+   Клетките горе са с --mcp-list-cell-pad-x-sm (0.3rem = 4,8px), а views/list.scss
+   дава на `thead th` --mcp-list-table-pad-x (1rem = 16px). Разликата 11,2px
+   се вижда на ВСЯКА колона: лявоподравнените заглавия стоят 11px вдясно
+   от стойността си, десноподравнените — 11px вляво (измерено по снимката
+   на Росен: „Етикет“ 101 срещу ECTO Diesel 90; „К-во“ до 527 срещу 36,19 до 538).
+   Родната Odoo ги държи РАВНИ — и двете четат --ListRenderer-table-padding-x.
+   Приравняваме хедъра НАДОЛУ (към клетката), защото стеснените клетки
+   са нарочни (редът е висок колкото входните полета). Само хоризонтално:
+   височината (--mcp-btn-h) и всичко останало остават на list.scss.
+   Специфичност (0,3,3) > (0,2,3) на list.scss, тъй че бие при равно !important;
+   тесните колони (o_list_record_selector, o_list_controller, o_priority_cell)
+   са с (0,4,3) и си пазят своя отстъп. Самостоятелният списък НЕ се пипа
+   (замразен) — правилото е ограничено до .o_form_view .o_field_x2many. */
+.o_form_view .o_field_x2many table.o_list_table thead th {
+    padding-left: var(--mcp-list-cell-pad-x-sm) !important;
+    padding-right: var(--mcp-list-cell-pad-x-sm) !important;
 }
 /* No in-row control/button may exceed the row height. Етикетът на реда
    (продукт + описание; във фактурата product_label_section_and_note_field,
