@@ -614,8 +614,10 @@
 /* ── Field labels ───────────────────────────────────────────── */
 /* Етикетите четат B0 токените --mcp-form-label-* (по подразбиране EE вид:
    UI шрифт, 500, без главни букви и разредка). Mono caps идентичността се
-   връща от пресета, без да се пипа тук. nowrap — дългите БГ етикети
-   („Срокове за плащане“) не се чупят на два реда и не разширяват колоната. */
+   връща от пресета, без да се пипа тук. 07.12.2026 (Клаудчо): етикетите се
+   ПРЕНАСЯТ (white-space: normal) в колоната, капната на 150px от ядрото
+   (form_controller.scss: fit-content(150px)) — беше nowrap и дългите БГ етикети
+   („Идентификатор на Фактура за Покупка“) преливаха извън клетката. */
 .o_form_view .o_form_label,
 .o_form_view label.o_form_label {
     font-family: var(--mcp-form-label-font) !important;
@@ -624,7 +626,7 @@
     letter-spacing: var(--mcp-form-label-tracking) !important;
     text-transform: var(--mcp-form-label-case) !important;
     color: var(--mcp-ink-2) !important;
-    white-space: nowrap !important;
+    white-space: normal !important;
 }
 /* стойността е 400 (EE: етикет 500, стойност 400) */
 .o_form_view .o_field_widget,
