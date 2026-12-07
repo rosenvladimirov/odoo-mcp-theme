@@ -197,7 +197,9 @@ export class McpAppIcon extends Component {
         if (session.mcp_app_icons === "odoo") {
             return null;
         }
-        return APP_ICONS[this.props.app.xmlid] || null;
+        // картата на темата, иначе ключът `mcp_icon` от манифеста на модула
+        // (сървърът го слага в менюто като `mcpIcon`, виж ir_ui_menu.py)
+        return APP_ICONS[this.props.app.xmlid] || this.props.app.mcpIcon || null;
     }
 
     get glyph() {
