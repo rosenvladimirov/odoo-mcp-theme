@@ -30,12 +30,24 @@
 }
 .mcp_nav_scroll_up { margin-bottom: var(--mcp-sp-4); }
 .mcp_nav_scroll_down { margin-top: var(--mcp-sp-4); }
+/* 07.12.2026 (Клаудчо): неактивната стрелка пази мястото си (иначе кутията
+   подскача с 26px, щом се появи или изчезне), но не се вижда и не се кликва */
+.mcp_nav_scroll_btn.mcp_nav_scroll_off {
+    visibility: hidden;
+    pointer-events: none;
+}
 
 /* заглавието на групата е бутон: шеврон вдясно, hover като редовете */
 .o-dropdown--menu .dropdown-header.mcp_nav_group_toggle {
     position: relative;
     display: block;
     padding-right: var(--mcp-sp-32) !important;
+    /* 07.12.2026 (Клаудчо): отстъпът на редовете (6/6 → 33px). Беше 8px горе и
+       1,4px долу от Bootstrap/ядрото → 30,4px, текстът долепен долу, а шевронът
+       (top 50%) 3,3px над средата на текста */
+    padding-top: var(--mcp-sp-6) !important;
+    padding-bottom: var(--mcp-sp-6) !important;
+    margin-top: 0 !important;
     border-radius: var(--mcp-r-float-item);
     cursor: pointer;
     user-select: none;

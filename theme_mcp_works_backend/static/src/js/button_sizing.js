@@ -135,6 +135,22 @@ const EXCLUDE =
        (текстовите 5px 10px, иконите 28x33) — CSS-owned във form.scss.
        Квадратът 33 и min-width 91 ги разпъваха (Rosen 22.10.2026). */
     ".o-mail-Chatter-topbar .btn," +
+    /* 07.12.2026 (Клаудчо), одит на подравняванията: тези бутони се оразмеряват
+       ИЗЦЯЛО от CSS (или от ядрото). Инлайн `!important` оттук бие всяко
+       !important от стиловия лист, независимо от специфичността, затова
+       правилата им бяха мъртви. Мерено на живо (фактури, 07.12): превключвателят
+       33×33 в рамка с 27px съдържание (прелива с по 3px), лупата 33×33,
+       колелото 33 вместо 26. */
+    ".o_cp_switch_buttons .btn," +              // control_panel_core.scss: 26 × 27
+    ".o_searchview > .btn," +                   // лупата е гола — control_panel_core.scss:722
+    ".o_breadcrumb .breadcrumb .btn," +         // „⋯“ в трохите — с височината на текста
+    ".o_cp_action_menus .dropdown-toggle," +    // колелото — 26 × 33, control_panel_core.scss:137
+    ".o_x2m_control_panel .btn," +              // пейджърът на o2m — 22 × 22
+    ".o_kanban_header .btn," +                  // „+“ и колелото на колоната — голи иконки
+    ".o-mail-Message .btn," +                   // действия, реакции, прикачени — размерът е на mail
+    ".o-mail-QuickReactionMenu .btn, .o-mail-QuickReactionMenu-toggler," +
+    ".o-mail-AttachmentButtons .btn," +
+    ".o-mail-DiscussSidebar .btn," +            // discuss.scss: 22 × 22
     "[data-mcp-no-size]";
 
 function sizeOne(btn, H) {

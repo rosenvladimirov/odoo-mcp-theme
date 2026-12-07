@@ -159,9 +159,14 @@
     margin-right: var(--mcp-sp-8);
 }
 
-/* Child items indent (йерархични категории) */
-.o_search_panel_category_value .o_search_panel_category_value {
-    .list-group-item-action { padding-left: var(--mcp-sp-24) !important; }
+/* Child items indent (йерархични категории).
+   07.12.2026 (Клаудчо): отстъпът е на li.o_treeEntry, както в ядрото
+   (ui.scss: padding-left 16px на всяко вложено ниво → натрупва се), а не
+   фиксирани 24px на заглавието — така всички нива от второто надолу стояха
+   на едно място и линиите на дървото се сливаха. Правилото за
+   .list-group-item по-горе (0,2,0) нулираше отстъпа на li; тук (0,3,0). */
+.o_search_panel_field .o_search_panel_category_value.o_treeEntry {
+    padding-left: var(--mcp-sp-16) !important;
 }
 
 /* Search/side-panel collapse toggle (иконата oi-panel-left / oi-panel-right) —

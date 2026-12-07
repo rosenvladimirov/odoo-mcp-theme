@@ -196,8 +196,11 @@ function recompute() {
 
     if (ROOT.dataset.mcpBp !== bp) ROOT.dataset.mcpBp = bp;
 
-    /* After the layout vars settle, equalise any visible stat-button groups. */
-    equalizeStatButtons();
+    /* 07.12.2026 (Клаудчо): equalizeStatButtons() вече не се вика тук. CSS-ът
+       ползва фиксирана ширина (--mcp-stat-btn-fixed-w, views/form.scss) и не
+       чете --mcp-stat-btn-w, а функцията при всяка мутация на body пишеше
+       инлайн width и четеше scrollWidth (принудителен лейаут) напразно.
+       Функцията остава за справка. */
 }
 
 /* ── Throttle via rAF ────────────────────────────────────────── */

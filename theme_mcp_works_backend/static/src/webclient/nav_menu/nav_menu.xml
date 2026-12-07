@@ -5,14 +5,14 @@
 
     <t t-name="theme_mcp_works_backend.McpScrollBox">
         <div class="mcp_nav_scrollbox">
-            <button t-if="state.up" type="button" class="mcp_nav_scroll_btn mcp_nav_scroll_up" tabindex="-1"
+            <button t-if="state.overflow" type="button" class="mcp_nav_scroll_btn mcp_nav_scroll_up" t-att-class="{ mcp_nav_scroll_off: !state.up }" tabindex="-1"
                     t-on-click.stop="() => this.scrollBy(-120)">
                 <i class="fa fa-chevron-up" aria-hidden="true"/>
             </button>
-            <div class="mcp_nav_scroll_body" t-ref="body" t-attf-style="max-height: {{ state.maxHeight }}px;">
+            <div class="mcp_nav_scroll_body" t-ref="body" t-att-style="state.maxHeight ? 'max-height: ' + state.maxHeight + 'px;' : ''">
                 <div><t t-slot="default"/></div>
             </div>
-            <button t-if="state.down" type="button" class="mcp_nav_scroll_btn mcp_nav_scroll_down" tabindex="-1"
+            <button t-if="state.overflow" type="button" class="mcp_nav_scroll_btn mcp_nav_scroll_down" t-att-class="{ mcp_nav_scroll_off: !state.down }" tabindex="-1"
                     t-on-click.stop="() => this.scrollBy(120)">
                 <i class="fa fa-chevron-down" aria-hidden="true"/>
             </button>

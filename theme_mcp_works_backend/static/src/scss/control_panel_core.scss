@@ -22,6 +22,18 @@
 .o_breadcrumb .breadcrumb .btn.btn-light:hover .oi-ellipsis-h {
     color: var(--mcp-accent-ink) !important;   /* dots go blue on hover */
 }
+/* 07.12.2026 (Клаудчо): „⋯“ е с височината на текста на трохите, не 33px.
+   Общите правила за бутоните в контролния панел (ред ~95 и ~605, (0,4,0))
+   го правеха 33px висок: редът с пътя растеше, текстът оставаше горе, а
+   точките — ~8px по-ниско. (0,6,0) ги бие; JS-ът вече не го пипа (EXCLUDE). */
+.o_control_panel .o_breadcrumb .breadcrumb .btn.btn-light {
+    height: auto !important;
+    min-height: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 var(--mcp-sp-4) !important;
+    line-height: inherit !important;
+}
 
 /* theme.css .control-panel = flat 38px strip, border-bottom only,
    NO halo (the halo belongs to data panels, not the CP bar). */
@@ -366,6 +378,19 @@
 .o_control_panel .o_pager .btn.o_pager_next {
     border-radius: 0 var(--mcp-r-control) var(--mcp-r-control) 0 !important;
     margin-left: calc(-1 * var(--mcp-bw-1)) !important;   /* една обща рамка по средата */
+}
+/* 07.12.2026 (Клаудчо): неактивните стрелки. Ядрото ги прави disabled, когато
+   всичко е на една страница (web/static/src/core/pager/pager.xml, isSinglePage),
+   но правилото горе е (0,4,0) и биеше .btn:disabled от widgets/buttons.scss:131
+   (0,2,0) → стрелките оставаха с фона и цвета на активните. Мерено на живо
+   (фактури, „1-29 / 29“): disabled = true, цвят rgb(46,51,58) като на активен.
+   Тук (0,5,0) връща вида на всеки неактивен бутон в темата. */
+.o_control_panel .o_pager .btn.o_pager_previous:disabled,
+.o_control_panel .o_pager .btn.o_pager_next:disabled {
+    background: var(--mcp-paper-deep) !important;
+    border-color: var(--mcp-rule-strong) !important;
+    color: var(--mcp-ink-3) !important;
+    cursor: not-allowed;
 }
 
 /* ── View switcher ───────────────────────────────────────────── */

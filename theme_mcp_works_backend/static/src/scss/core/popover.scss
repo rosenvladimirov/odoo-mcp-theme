@@ -16,9 +16,19 @@
        the inline value. Long content scrolls on the body instead (below).
        Backend popovers fit within max-height in practice, so overriding the
        rarely-triggered box scroll is a safe trade for a visible arrow. */
-    overflow: visible !important;
     z-index: var(--mcp-z-modal);
     animation: mcp-pop-in var(--mcp-t-base) both;
+}
+
+/* 07.12.2026 (Клаудчо): overflow: visible — само за поповърите със стрелка.
+   В 19 всяко падащо меню също е .o_popover (dropdown.js подава popoverClass
+   „o-dropdown--menu“), а стрелка няма (arrow: false). Когато Odoo свие
+   менюто до екрана, пише inline max-height + overflow-y: auto; !important
+   тук го биеше → редовете изтичаха под рамката и под ръба на екрана, без
+   скрол (мерено на живо: менюто на филтрите с overflow: visible). */
+.o-popover:not(.o-dropdown--menu),
+.o_popover:not(.o-dropdown--menu) {
+    overflow: visible !important;
 }
 
 /* тихо появяване, без отскок */

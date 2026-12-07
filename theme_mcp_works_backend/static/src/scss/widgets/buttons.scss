@@ -136,3 +136,14 @@ button.o_form_button_save {
     cursor: not-allowed;
     transform: none !important;
 }
+/* 07.12.2026 (Клаудчо): прозрачните варианти (link, light) пазят прозрачността
+   си и когато са неактивни. Горното правило е (0,2,0) като техните и печели по
+   ред → неактивният получаваше плътен сив фон (а light — и рамка), докато
+   активният съсед е прозрачен: изглеждаше натиснат. Тук (0,3,0). */
+.btn.btn-link#{$mcp-btn-not-builder}:disabled,
+.btn.btn-link.disabled#{$mcp-btn-not-builder},
+.btn.btn-light#{$mcp-btn-not-builder}:disabled,
+.btn.btn-light.disabled#{$mcp-btn-not-builder} {
+    background: transparent !important;
+    border-color: transparent !important;
+}

@@ -187,9 +187,12 @@
     .breadcrumb .o_last_breadcrumb_item {
         color: var(--mcp-ink) !important;
         font-family: var(--mcp-font-family) !important;
-        /* текущата троха носи заглавието: h4 (16.8px), тегло 400 като в EE;
-           лентата е 30px, 16.8 × 1.2 ≈ 20px — побира се */
-        font-size: var(--mcp-fs-h4) !important;
+        /* 07.12.2026 (Клаудчо): текущата троха е с размера на пътя (14px), както в
+           ядрото ($font-size-base за .o_back_button a и .o_last_breadcrumb_item).
+           С h4 (16,8px) номерът „летеше нагоре“ (Росен): базовата линия съвпадаше
+           до 1px, но горният ръб стърчеше 1–3px над пътя (мерено по снимката от
+           10:02). Различава се по цвета (ink) и тегло 400, не по размер. */
+        font-size: var(--mcp-fs-12) !important;
         font-weight: var(--mcp-fw-regular) !important;
         letter-spacing: 0;
         /* last breadcrumb element fully transparent (Rosen) */

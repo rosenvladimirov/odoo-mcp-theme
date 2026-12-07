@@ -123,6 +123,9 @@
     box-shadow: none !important;
 
     .fc-daygrid-day-number {
+        /* 07.12.2026 (Клаудчо): кръгът на ядрото (--o-cw-bg = $o-danger) оставаше,
+           а текстът ставаше сапфирен — синьо върху червено, контраст ≈1,6:1 */
+        background: transparent !important;
         color: var(--mcp-accent-ink) !important;
         font-weight: 700 !important;
         /* text-shadow glow removed — blurred today's day number. */
@@ -139,7 +142,8 @@
     color: var(--mcp-accent-ink) !important;
     font-weight: 700 !important;
     border-radius: 0 !important;
-    padding: 0 !important;
+    /* 07.12.2026 (Клаудчо): без `padding: 0` — родните 4px остават еднакви за
+       всички колони (днешното число стоеше 4px по-високо от съседните) */
 }
 
 /* Event chips — леки сапфир „чипове": светъл accent tint фон + плътна лява

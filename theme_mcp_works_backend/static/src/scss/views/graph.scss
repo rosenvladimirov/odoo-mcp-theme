@@ -18,7 +18,10 @@
    image-rendering: crisp-edges е махнат — пикселизираше антиалиасинга
    на Chart.js при HiDPI/мащабиран екран. */
 .o_graph_view .o_graph_canvas_container {
-    margin: 0 var(--mcp-view-pad) var(--mcp-view-pad);
+    /* 07.12.2026 (Клаудчо): хоризонтално 16px — колкото .mx-3 на лентата с
+       бутоните над картата и на .o_pivot (беше 8px: картата почваше 8px вляво
+       от бутоните и подскачаше с 8px при смяна графика ↔ обобщена) */
+    margin: 0 var(--mcp-sp-16) var(--mcp-view-pad);
     padding: var(--mcp-sp-16) !important;
     background: var(--mcp-view-card-bg);
     border: var(--mcp-bw-1) solid var(--mcp-rule-strong);

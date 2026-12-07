@@ -163,11 +163,18 @@
 }
 .o-dropdown--menu .o_accordion_toggle::after {
     right: var(--mcp-sp-8) !important;
+    /* 07.12.2026 (Клаудчо): по средата на реда, не top 0 + отместване, сметнато
+       за родния отстъп 3px — темата го прави 6px и каретата беше 3,3px над
+       текста (мерено на живо: център 13,2 срещу 16,5px в менюто на филтрите) */
+    top: 50% !important;
+    transform: translate(-0.6em, -50%) !important;
 }
 :not(.dropstart) > .dropdown-item.active:not(.dropdown-item_active_noarrow)::before,
 :not(.dropstart) > .dropdown-item.selected:not(.dropdown-item_active_noarrow)::before {
     left: var(--mcp-sp-8) !important;
-    transform: translateY(90%) !important;
+    /* 07.12.2026 (Клаудчо): същото за отметката — по средата, независимо от отстъпа */
+    top: 50% !important;
+    transform: translateY(-50%) !important;
     margin-right: 0 !important;
     color: var(--mcp-accent-ink) !important;
 }

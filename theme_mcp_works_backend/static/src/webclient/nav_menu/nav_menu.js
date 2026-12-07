@@ -18,7 +18,13 @@ export class McpScrollBox extends Component {
 
     setup() {
         this.body = useRef("body");
-        this.state = useState({ up: false, down: false, maxHeight: 0 });
+        /* 07.12.2026 (Клаудчо): maxHeight почва от null, не от 0. С 0 първото
+           рисуване беше `max-height: 0px`, update() мереше clientHeight = 0
+           ПРЕДИ новата височина да е приложена (Owl рисува асинхронно) и
+           палеше `down` при всяко отваряне — дори когато всичко се побира
+           (Росен: „светят бутоните нагоре/надолу, въпреки че няма повече
+           редове“). overflow казва дали изобщо има стрелки. */
+        this.state = useState({ overflow: false, up: false, down: false, maxHeight: null });
         onMounted(() => {
             const el = this.body.el;
             this._update = () => this.update();
@@ -27,6 +33,8 @@ export class McpScrollBox extends Component {
             // акордеонът сменя височината на съдържанието
             this._ro = new ResizeObserver(this._update);
             this._ro.observe(el.firstElementChild || el);
+            // и самата кутия: след като новият max-height се приложи, мерим пак
+            this._ro.observe(el);
             this.update();
         });
         onWillUnmount(() => {
@@ -57,10 +65,18 @@ export class McpScrollBox extends Component {
             }
         }
         const content = el.firstElementChild ? el.firstElementChild.offsetHeight : el.scrollHeight;
-        // при преливане — място и за двете стрелки (22px + 4px отстъп)
-        this.state.maxHeight = Math.max(120, content > avail ? avail - 52 : avail);
-        this.state.up = el.scrollTop > 0;
-        this.state.down = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+        const overflow = content > avail;
+        // при преливане — място и за двете стрелки (22px + 4px отстъп). Двете
+        // се рисуват ВИНАГИ при преливане (неактивната е само скрита), затова
+        // мястото им е постоянно и кутията не подскача с 26px при скрол.
+        const maxHeight = overflow ? Math.max(120, avail - 52) : null;
+        this.state.overflow = overflow;
+        this.state.maxHeight = maxHeight;
+        // стрелките се смятат от РЕШЕНАТА височина, не от DOM-а, който още
+        // носи старата
+        const visible = maxHeight === null ? content : Math.min(content, maxHeight);
+        this.state.up = overflow && el.scrollTop > 0;
+        this.state.down = overflow && el.scrollTop + visible < content - 2;
     }
 
     scrollBy(delta) {

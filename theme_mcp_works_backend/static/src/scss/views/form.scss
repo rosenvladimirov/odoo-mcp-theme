@@ -84,6 +84,14 @@
     min-height: var(--mcp-sp-48) !important;
     align-items: center !important;
 
+    /* 07.12.2026 (Клаудчо): ядрото дава на самото поле align-self: flex-start
+       (0,3,0) и то бие align-items на лентата → етапите (27px) стояха залепени
+       горе, а бутоните (33px) — центрирани. Мерено (фактура 358): етап
+       top 169 / h 27, бутон top 168 / h 33 → 2px над оста, 5px по-къс отдолу. */
+    > .o_field_widget {
+        align-self: center !important;
+    }
+
     .o_statusbar_status {
         display: flex !important;
         align-items: stretch !important;
@@ -157,7 +165,14 @@
                 );
             }
 
-            &:first-child {
+            /* 07.12.2026 (Клаудчо): краищата — по класа на ядрото, не по :first/:last-child.
+               Ядрото подрежда етапите с flex-flow: row-reverse (statusbar_field.scss)
+               и обрамчва списъка с „…“-бутоните, които обикновено са d-none —
+               :first-child/:last-child хващаха тях и видимите краища оставаха
+               със средния шеврон (мерено на фактура 358: и двата етапа със
+               средната форма). При row-reverse .o_last е ВИЗУАЛНО левият край,
+               .o_first — десният. */
+            &.o_last {
                 clip-path: polygon(0 0, calc(100% - var(--mcp-sp-12)) 0, 100% 50%, calc(100% - var(--mcp-sp-12)) 100%, 0 100%);
                 padding-left: var(--mcp-sp-16);
 
@@ -168,7 +183,7 @@
                     );
                 }
             }
-            &:last-child {
+            &.o_first {
                 /* keep the uniform light border (no border-right:0
                    override) so the last segment matches the rest */
                 margin-right: 0 !important;
@@ -181,8 +196,12 @@
                     );
                 }
             }
-            /* hover = неутрален фон, без смяна на цвета на текста */
-            &:hover { background: var(--mcp-hover-bg) !important; }
+            /* 07.12.2026 (Клаудчо): кликаемият етап е по-тъмен от неактивния —
+               иначе в кликаем статусбар не се вижда кои етапи могат да се изберат
+               (ядрото: $text-muted за disabled, цветът на btn-secondary за активен) */
+            &:not(:disabled):not(.disabled) { color: var(--mcp-ink-2) !important; }
+            /* hover = неутрален фон, без смяна на цвета на текста — само на кликаемите */
+            &:hover:not(:disabled):not(.disabled) { background: var(--mcp-hover-bg) !important; }
             &[aria-pressed="true"],
             &.btn-primary,
             &.disabled[aria-pressed="true"] {
@@ -430,7 +449,7 @@
 /* The ONE thing Rosen asked for — equal-width smart buttons — on the LIVE
    .o-form-buttonbox. :has(.o_stat_info) scopes it to REAL stat buttons so the
    responsive "More" toggler keeps its own size (activating the block above
-   had ballooned it). Consumes --mcp-stat-btn-w from resizer.js; leaves the
+   had ballooned it). (07.12.2026: --mcp-stat-btn-w от resizer.js вече не се чете — ширината е фиксирана); leaves the
    default Odoo look (icons, layout) otherwise untouched. */
 /* 22.10.2026: умните бутони са по съдържание като в Odoo 20 EE (ядрото
    им дава min-width 7.5em, отстъп 0 10px). Изравняването по най-широкия
@@ -618,6 +637,22 @@
 .o_form_view .o_field_widget:not(:focus-within):not(.o_field_invalid) {
     border-bottom: var(--mcp-bw-1) solid transparent !important;
 }
+/* 07.12.2026 (Клаудчо): при фокус и при грешка рамката изчезваше → полето
+   ставаше с 1px по-ниско и всичко под реда подскачаше при всеки клик.
+   Рамката остава (прозрачна) — височината е една и съща във всички състояния.
+   Цветът на грешката не се налага с !important — ако друго правило рисува
+   червената линия, то печели; иначе е прозрачна, както досега. */
+.o_form_view .o_field_widget:focus-within,
+.o_form_view .o_field_widget.o_field_invalid {
+    border-bottom-width: var(--mcp-bw-1) !important;
+    border-bottom-style: solid !important;
+}
+.o_form_view .o_field_widget:focus-within:not(.o_field_invalid) {
+    border-bottom-color: transparent !important;
+}
+.o_form_view .o_field_widget.o_field_invalid {
+    border-bottom-color: transparent;
+}
 .o_form_view .o_form_editable .o_field_widget:hover:not(:focus-within):not(.o_field_invalid):not(.o_readonly_modifier) {
     border-bottom-color: var(--mcp-control-border) !important;
 }
@@ -683,7 +718,10 @@
    изместване. Ядрото прави many2one на flex колона, а widgets/many2one.scss
    добавя align-items: center → тясното 213px поле се центрира в 378px клетка
    и стои ~80px вдясно от другите стойности („30 Дни“). stretch = като ядрото. */
-.o_form_view .o_inner_group .o_field_widget.o_field_many2one:not(.o_field_x2many *) {
+.o_form_view .o_inner_group .o_field_widget.o_field_many2one:not(.o_field_x2many *),
+/* 07.12.2026 (Клаудчо): и извън вътрешните групи (заглавието, свободните
+   полета в листа) — същият механизъм центрираше полето и там */
+.o_form_view .o_field_widget.o_field_many2one:not(.o_field_x2many *) {
     align-items: stretch !important;
 }
 /* :not(.o_field_x2many *) — o2m в група пази своя (замразен) вид на клетките */
@@ -926,10 +964,20 @@
         font-variant-numeric: tabular-nums;
         color: var(--mcp-ink-3) !important;
         height: var(--mcp-btn-h) !important;
-        padding: 0 var(--mcp-list-table-pad-x) !important;
+        /* 07.12.2026 (Клаудчо): отстъпът на КЛЕТКАТА (4,8px), не на самостоятелния
+           списък (16px) — иначе всяко заглавие стоеше 11,2px встрани от стойността
+           си. Мерено на живо (фактура 358): Продукт +11,2 → 0, К-во/Цена/Стойност
+           −11,2 → 0. Поправката от 06.12 (по-долу) беше (0,3,3) и губеше от това
+           правило (0,4,3) — затова е махната и стои тук. */
+        padding: 0 var(--mcp-list-cell-pad-x-sm) !important;
         vertical-align: middle !important;
         border-bottom: var(--mcp-sp-1) solid var(--mcp-rule-strong) !important;
         white-space: nowrap;
+    }
+    /* колоната с действията остава 16px: клетката под нея (td.o_list_record_remove)
+       е 16/16 от list.scss, а ядрото смята ширината ѝ по отстъпа на хедъра */
+    thead th.o_list_actions_header {
+        padding: 0 var(--mcp-list-table-pad-x) !important;
     }
     tbody td {
         /* padding removed (Rosen) — cell padding is owned by the
@@ -952,7 +1000,9 @@
     tfoot tr { background: var(--mcp-surface) !important; }
     tfoot td {
         height: var(--mcp-btn-h) !important;
-        padding: 0 var(--mcp-list-table-pad-x) !important;
+        /* 07.12.2026 (Клаудчо): сумата свършва там, където и числата над нея —
+           отстъпът на клетката (4,8px), не 16px (беше 11,2px преди ръба им) */
+        padding: 0 var(--mcp-list-cell-pad-x-sm) !important;
         vertical-align: middle !important;
         background: var(--mcp-surface) !important;
         font-family: var(--mcp-font-mono) !important;
@@ -971,7 +1021,10 @@
 .o_form_view .o_field_x2many .o_field_x2many_list_row_add,
 .o_form_view .o_field_x2many tr:has(> .o_field_x2many_list_row_add) {
     background: transparent !important;
-    padding: var(--mcp-sp-2) var(--mcp-list-cell-pad-x-sm) !important;
+    /* 07.12.2026 (Клаудчо): без ляв отстъп — дава го първата връзка (виж
+       долу), за да започне текстът ѝ на 4,8px като стойностите над нея
+       (беше 4,8 + 10 = 14,8px), а фонът ѝ при hover — от ръба на клетката */
+    padding: var(--mcp-sp-2) var(--mcp-list-cell-pad-x-sm) var(--mcp-sp-2) 0 !important;
     height: auto !important;
 }
 /* The add-row is a tbody tr → the leaked frozen list.scss
@@ -1006,6 +1059,11 @@
     text-decoration: none !important;
 
     &:hover { background: var(--mcp-accent-soft) !important; }
+}
+/* 07.12.2026 (Клаудчо): лявият отстъп на реда „Добави ред“ е на първата
+   връзка — текстът ѝ е на 4,8px от ръба, точно под стойностите в колоната */
+.o_form_view .o_field_x2many .o_field_x2many_list_row_add > :first-child {
+    padding-left: var(--mcp-list-cell-pad-x-sm) !important;
 }
 
 /* In-row list object buttons (forecast .btn.btn-link with <i
@@ -1060,24 +1118,24 @@
     overflow: hidden !important;
 }
 
-/* 🚨 06.12.2026 (Клаудчо): хедърът следва клетките, иначе колоните се разминават.
-   Клетките горе са с --mcp-list-cell-pad-x-sm (0.3rem = 4,8px), а views/list.scss
-   дава на `thead th` --mcp-list-table-pad-x (1rem = 16px). Разликата 11,2px
-   се вижда на ВСЯКА колона: лявоподравнените заглавия стоят 11px вдясно
-   от стойността си, десноподравнените — 11px вляво (измерено по снимката
-   на Росен: „Етикет“ 101 срещу ECTO Diesel 90; „К-во“ до 527 срещу 36,19 до 538).
-   Родната Odoo ги държи РАВНИ — и двете четат --ListRenderer-table-padding-x.
-   Приравняваме хедъра НАДОЛУ (към клетката), защото стеснените клетки
-   са нарочни (редът е висок колкото входните полета). Само хоризонтално:
-   височината (--mcp-btn-h) и всичко останало остават на list.scss.
-   Специфичност (0,3,3) > (0,2,3) на list.scss, тъй че бие при равно !important;
-   тесните колони (o_list_record_selector, o_list_controller, o_priority_cell)
-   са с (0,4,3) и си пазят своя отстъп. Самостоятелният списък НЕ се пипа
-   (замразен) — правилото е ограничено до .o_form_view .o_field_x2many. */
-.o_form_view .o_field_x2many table.o_list_table thead th {
-    padding-left: var(--mcp-list-cell-pad-x-sm) !important;
-    padding-right: var(--mcp-list-cell-pad-x-sm) !important;
+/* 07.12.2026 (Клаудчо): празните редове-пълнеж (o2m с под 4 записа: <tr><td
+   colspan>&#8203;</td></tr>). Коренът на o2m носи .o_list_view, затова им
+   изтича list.scss:94 (8px отгоре и отдолу → 37px) и hover-ът на списъка, а
+   редовете с данни са 33px. Пълнежът не е контрол: без hover и без курсор. */
+.o_form_view .o_field_x2many tbody tr:not(.o_data_row):not(.o_group_header):not(:has(> .o_field_x2many_list_row_add)) > td {
+    height: var(--mcp-btn-h) !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
 }
+.o_form_view .o_field_x2many tbody tr:not(.o_data_row):not(.o_group_header):not(:has(> .o_field_x2many_list_row_add)),
+.o_form_view .o_field_x2many tbody tr:not(.o_data_row):not(.o_group_header):not(:has(> .o_field_x2many_list_row_add)):hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    cursor: default !important;
+}
+/* 06.12.2026 → 07.12.2026 (Клаудчо): хоризонталният отстъп на хедъра на o2m
+   вече е в самото правило за `thead th` по-горе. Отделното правило тук беше
+   (0,3,3) и губеше от него (0,4,3) — поправката от 06.12 не действаше. */
 /* No in-row control/button may exceed the row height. Етикетът на реда
    (продукт + описание; във фактурата product_label_section_and_note_field,
    в СО/ПО sol_/pol_product_many2one — затова по съдържанието, с :has на
@@ -1107,6 +1165,25 @@
     display: flex !important;
     align-items: center !important;
     line-height: 1 !important;
+}
+/* 🚨 07.12.2026 (Клаудчо): горното правило прави полето flex с align-items: center.
+   Ядрото обаче прави many2one на КОЛОНА (fields.scss), а в колона center значи
+   ХОРИЗОНТАЛНО центриране: вътрешността (естествено широка ~312px) се центрира
+   в клетка от 112px и почва от −100px → „Сметка“ отрязана от ДВЕТЕ страни
+   (снимката на Росен от 06.12, мерено на живо във фактура 358). stretch я
+   опъва по клетката (текстът се реже с … отдясно), а вертикалното
+   центриране минава на justify-content (оста на колоната).
+   Числата: полето е flex РЕД, а text-align: right не мести flex деца → числото
+   стоеше вляво в дясно подравнена колона („Коефициент“ на 65px от заглавието).
+   Същата верига :not() като горе — иначе губи по специфичност. */
+.o_form_view .o_field_x2many .o_data_row .o_data_cell
+    .o_field_widget.o_field_many2one:not(.o_field_product_label_section_and_note_field):not(:has(.o_field_product_label_section_and_note_cell)):not(.o_field_text) {
+    align-items: stretch !important;
+    justify-content: center !important;
+}
+.o_form_view .o_field_x2many .o_data_row .o_data_cell.o_list_number
+    .o_field_widget:not(.o_field_product_label_section_and_note_field):not(:has(.o_field_product_label_section_and_note_cell)):not(.o_field_text) {
+    justify-content: flex-end !important;
 }
 .o_form_view .o_field_x2many .o_data_row .o_data_cell
     input:not([type="checkbox"]):not([type="radio"]),

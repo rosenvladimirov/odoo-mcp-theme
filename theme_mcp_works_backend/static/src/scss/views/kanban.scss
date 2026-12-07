@@ -93,8 +93,17 @@
             background: var(--mcp-surface-3) !important;
         }
 
-        /* „+“ в заглавката на колоната — гола икона, не кутийка */
+        /* 07.12.2026 (Клаудчо): заглавието (lh-lg, 28px) и иконките вдясно в
+           един ред — центрирани, иначе текстът стоеше ~2,5px над тях */
+        .o_kanban_header_title {
+            align-items: center !important;
+        }
+
+        /* „+“ и колелото в заглавката на колоната — голи иконки, не кутийки
+           (колелото беше рамкирана бяла кутийка 33×33 до голия „+“) */
+        .o_group_config .btn,
         .o_kanban_quick_add {
+            box-shadow: none !important;
             border: 0 !important;
             background: transparent !important;
             color: var(--mcp-ink-3) !important;
@@ -124,6 +133,11 @@
        вместо нативните 95px; o_kanban_image_fill наследява ширината от тук */
     --KanbanRecord__image--fill-width: var(--mcp-sp-64);
     border-radius: var(--mcp-r-surface) !important;
+    /* 07.12.2026 (Клаудчо): ядрото изтегля снимката (aside.o_kanban_aside_full)
+       до ръба с отрицателни полета от ТЕЗИ променливи — сменяме ги заедно с
+       отстъпа, иначе оставаше процеп 2px горе/долу и 6px вляво */
+    --KanbanRecord-padding-v: var(--mcp-card-pad-y);
+    --KanbanRecord-padding-h: var(--mcp-card-pad-x);
     padding: var(--mcp-card-pad-y) var(--mcp-card-pad-x) !important;
     font-size: var(--mcp-fs-11);
     position: relative;

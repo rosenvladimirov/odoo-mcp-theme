@@ -186,6 +186,15 @@
     i,
     .fa-circle { display: none !important; }
 }
+/* 07.12.2026 (Клаудчо): в СВИТИЯ панел (60px) left: 56px изнасяше чертата изцяло
+   извън него (64–80px, с анимацията до 104px) → не се виждаше и правеше
+   хоризонтален скрол. Там тя е под аватара, без плъзгане. */
+.o-mail-DiscussSidebar .o-mail-DiscussSidebar-unreadIndicator.o-compact {
+    left: 50% !important;
+    bottom: var(--mcp-sp-2) !important;
+    transform: translateX(-50%);
+    animation: none !important;
+}
 /* threads have no avatar, so their name sits further left; the shorter row
    also needs the bar dropped nearer the bottom to clear the name. */
 .o-mail-DiscussSidebarSubchannel .o-mail-DiscussSidebar-unreadIndicator {
@@ -377,7 +386,7 @@
 .o-mail-DiscussContent-header .btn,
 .o-mail-SubChannelPreview,
 .o-mail-SubChannelPreview.btn,
-.o-mail-Message .btn {
+.o-mail-Message .btn:not(.o-mail-MessageReaction) {
     border: 0 !important;
     box-shadow: none !important;
     background: transparent !important;
@@ -464,15 +473,19 @@
         border-radius: 0 !important;
         color: var(--mcp-ink) !important;
         font-family: var(--mcp-font-family) !important;
-        padding: var(--mcp-sp-8) var(--mcp-sp-10) !important;
+        /* 07.12.2026 (Клаудчо): 10px вертикално като ядрото — с 8px аватарът
+           до полето стоеше 2px под оста му */
+        padding: var(--mcp-sp-10) var(--mcp-sp-10) !important;
 
         &:focus {
             outline: 0;
             box-shadow: 0 0 0 var(--mcp-sp-1) var(--mcp-accent-a30), 0 0 var(--mcp-sp-6) var(--mcp-accent-a30);
         }
     }
-    button.o-mail-Composer-send,
-    .btn-primary {
+    /* 07.12.2026 (Клаудчо): само активният — неактивният (празно поле) рисува
+       widgets/buttons.scss:131 като всеки неактивен бутон */
+    button.o-mail-Composer-send:not(:disabled),
+    .btn-primary:not(:disabled) {
         background: var(--mcp-accent) !important;
         color: var(--mcp-on-accent) !important;
         border: var(--mcp-sp-1) solid var(--mcp-accent) !important;
@@ -597,4 +610,34 @@
 .o-discuss-CallMenu-buttonContent:hover i,
 .o-discuss-CallMenu-buttonContent .btn:hover i {
     color: var(--mcp-accent-ink) !important;
+}
+
+/* 07.12.2026 (Клаудчо), одит на подравняванията.
+   Реакциите („👍 2“) са хапчета с рамка, както в ядрото
+   (mail/…/message_reaction_list.xml:13 — bg-view border o-rounded-bubble).
+   Правилото за бутоните в съобщението им махаше рамката и фона, а
+   `.text-primary/.fw-bold` на собствената реакция губеха от
+   widgets/buttons.scss:25 → твоята реакция не се различаваше от чуждите. */
+.o-mail-MessageReaction.btn {
+    border: var(--mcp-bw-1) solid var(--mcp-rule-strong) !important;
+    background: var(--mcp-bg) !important;
+    box-shadow: none !important;
+
+    &.o-selfReacted {
+        border-color: var(--mcp-accent) !important;
+        color: var(--mcp-accent-ink) !important;
+        font-weight: var(--mcp-fw-semibold) !important;
+    }
+}
+/* Бутоните „Изтегли / Премахни“ върху прикачен файл: иконката им е бяла
+   (o-text-white), а темата им даваше бял или прозрачен фон → невидими.
+   Тъмна подложка като bg-500 в ядрото; .btn.btn бие `.o-mail-Message .btn`. */
+.o-mail-AttachmentButtons .btn.btn {
+    background: var(--mcp-ink-3) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+
+    &:hover {
+        background: var(--mcp-accent) !important;
+    }
 }
