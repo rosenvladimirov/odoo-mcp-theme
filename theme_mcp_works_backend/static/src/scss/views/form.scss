@@ -1187,6 +1187,23 @@
     .o_field_widget:not(.o_field_product_label_section_and_note_field):not(:has(.o_field_product_label_section_and_note_cell)):not(.o_field_text) {
     justify-content: flex-end !important;
 }
+/* 🚨 14.12.2026 (Клаудчо): правилото по-горе прави flex и `.o_input_dropdown`,
+   а вътрешността ѝ — `.o-autocomplete`, обвивката на самия input — става flex
+   ДЕТЕ без растеж. Ядрото не ѝ дава ширина (разчита, че е блок и я взима от
+   родителя), а input-ът в нея е `width: 100%` ОТ НЕЯ → циклична зависимост,
+   която браузърът решава с ВГРАДЕНАТА ширина на `<input>` (~177px).
+   Мерено в Chrome върху същата верига селектори, клетка 540px:
+   o_input_dropdown 540 → .o-autocomplete 177 → input 177.
+   Затова „Вид вход“ в избрания ред се режеше и отляво, и отдясно, колкото и
+   широк да е хедърът (Росен, 14.12.2026: „режи първата колона без да се
+   интересува хедъра колко е широк“; фиш на Ивайло Стефанов, 2026-11).
+   Детето трябва да расте по клетката: 177 → 540 и текстът спира да се реже.
+   Важи и за етикетите (many2many_tags) — и те минават през `.o_input_dropdown`. */
+.o_form_view .o_field_x2many .o_data_row .o_data_cell .o_input_dropdown > .o-autocomplete {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
 .o_form_view .o_field_x2many .o_data_row .o_data_cell
     input:not([type="checkbox"]):not([type="radio"]),
 .o_form_view .o_field_x2many .o_data_row .o_data_cell .o_input:not(textarea),
