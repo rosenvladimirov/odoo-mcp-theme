@@ -5,7 +5,7 @@
     "summary": "Independent hi-tech minimalist Odoo CE backend — robot "
                "theme, electric sapphire accents, sharp corners, "
                "light/dark mode, vertical Dash dock",
-    "version": "19.0.1.289.0",
+    "version": "19.0.1.290.0",
     "category": "Themes/Backend",
     "author": "Rosen Vladimirov, BL Consulting",
     "maintainers": ["rosen-vladimirov"],
@@ -98,7 +98,6 @@
             # no JS width-pin (it ballooned the .o_list_button column).
 
             # ── 8. OWL components ──────────────────────────────────────
-            "theme_mcp_works_backend/static/src/webclient/statusbar_unhide/statusbar_unhide.js",
             # иконките на приложенията, рисувани от темата (Dash CE/EE)
             "theme_mcp_works_backend/static/src/webclient/app_icon/oxi_icons.js",
             "theme_mcp_works_backend/static/src/webclient/app_icon/app_icon.js",
