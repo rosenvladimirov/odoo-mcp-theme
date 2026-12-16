@@ -515,6 +515,25 @@
     --o-stat-text-color: var(--mcp-ink);
     --o-stat-button-color: var(--mcp-accent-ink);
 }
+/* 🚨 16.12.2026 (Клаудчо): същите две променливи и за падащото меню на „Повече“.
+   Щатната горе ги дава само вътре в `.o_form_view`, а менюто се рендерира в
+   `.o-overlay-container` — сестра на формата на ниво `body`, НЕ нейно дете.
+   Затова там променливите падаха към ядровите си подразбирания — `$primary` за иконата и
+   `$o-brand-primary` за брояча, т.е. СИНЬОТО на Odoo, докато съседните бутони
+   в самата лента са в бордото на темата (Росен, 16.12.2026: „иконите от падащото
+   меню на повече не са със същата цветова схема“; фиш на служител 129, rv-mod).
+   Шаблонът на ядрото (web.Form.ButtonBox) слага на менюто `o-form-buttonbox` плюс
+   `o_dropdown_more` на голям екран и `o-form-buttonbox-small` на малък.
+   НАРОЧНО БЕЗ `.o_bottom_sheet` — там ядрото изрично задава `currentColor` на
+   двете променливи за мобилния лист; презапис там би развалил контраста.
+   Без `:not(.o_bottom_sheet *)` го разваляше точно това: ботъм листът също носи
+   `o-form-buttonbox-small` и живее в същия overlay, а моето правило беше по-
+   специфично от ядровото. Мерено в Chrome: иконата в листа ставаше
+   rgb(138,21,56) вместо currentColor. */
+.o-overlay-container .o-form-buttonbox:is(.o_dropdown_more, .o-form-buttonbox-small):not(.o_bottom_sheet *) {
+    --o-stat-text-color: var(--mcp-ink);
+    --o-stat-button-color: var(--mcp-accent-ink);
+}
 .o_form_view .o-form-buttonbox .oe_stat_button.btn-outline-secondary {
     background: var(--mcp-bg) !important;
     border: var(--mcp-bw-1) solid var(--mcp-control-border) !important;
