@@ -63,7 +63,6 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-
 #. module: theme_mcp_works_backend_ce
 #. odoo-javascript
 #: code:addons/theme_mcp_works_backend_ce/static/src/webclient/control_panel/control_panel_cp.xml:0
@@ -80,4 +79,34 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/theme_mcp_works_backend_ce/static/src/webclient/control_panel/control_panel_cp.xml:0
 msgid "Make this embedded action available to other users"
+msgstr ""
+
+#. module: theme_mcp_works_backend_ce
+#. odoo-javascript
+#: code:addons/theme_mcp_works_backend_ce/static/src/webclient/dash/dash.js:0
+msgid "Show Applications"
+msgstr ""
+
+#. module: theme_mcp_works_backend_ce
+#. odoo-javascript
+#: code:addons/theme_mcp_works_backend_ce/static/src/webclient/app_grid/app_grid.js:0
+msgid "Close (Esc)"
+msgstr ""
+
+#. module: theme_mcp_works_backend_ce
+#. odoo-javascript
+#: code:addons/theme_mcp_works_backend_ce/static/src/webclient/app_grid/app_grid.js:0
+msgid "No apps found"
+msgstr ""
+
+#. module: theme_mcp_works_backend_ce
+#. odoo-javascript
+#: code:addons/theme_mcp_works_backend_ce/static/src/webclient/app_grid/app_grid.js:0
+msgid "Search apps and menus…"
+msgstr ""
+
+#. module: theme_mcp_works_backend_ce
+#. odoo-javascript
+#: code:addons/theme_mcp_works_backend_ce/static/src/webclient/app_grid/app_grid.js:0
+msgid "Menus"
 msgstr ""

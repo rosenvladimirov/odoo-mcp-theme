@@ -39,8 +39,8 @@ class IrUiMenu(models.Model):
 
     def load_web_menus(self, debug):
         """Приложенията носят и `mcpIcon` от манифеста на модула си — док
-        панелът и навигацията на темата рисуват плочка с този глиф, когато
-        приложението не е в картата APP_ICONS."""
+        панелът, решетката и навигацията на темата рисуват плочка с този
+        глиф; той бие картата APP_ICONS, която е само отстъпът."""
         menus = super().load_web_menus(debug)
         for menu in menus.values():
             if menu.get("id") == "root" or menu.get("id") != menu.get("appID"):

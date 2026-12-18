@@ -497,6 +497,11 @@
 .mcp_dash_modal:not(.is-grid):not(.is-pinned) .mcp_dash_apps_scroll {
     max-height: calc(var(--mcp-modal-max-h, calc(100vh - var(--mcp-sp-72))) - var(--mcp-sp-88) - var(--mcp-sp-48));
 }
+/* компактният режим реди бутоните в колона („Покажи приложенията“,
+   карфицата, катинарчето) — списъкът оставя място за трите */
+.mcp_dash_modal.is-compact:not(.is-pinned) .mcp_dash_apps_scroll {
+    max-height: calc(var(--mcp-modal-max-h, calc(100vh - var(--mcp-sp-72))) - var(--mcp-sp-88) - var(--mcp-sp-120));
+}
 .mcp_dash_footer {
     flex-shrink: 0;
     width: 100%;

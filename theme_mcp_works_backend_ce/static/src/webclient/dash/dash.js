@@ -6,11 +6,12 @@ import { useService } from "@web/core/utils/hooks";
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
 import { McpAppIcon } from "@theme_mcp_works_backend/webclient/app_icon/app_icon";
+import { McpAppGrid } from "../app_grid/app_grid";
 
 export class McpDash extends Component {
     static template = "theme_mcp_works_backend.McpDash";
     static props = {};
-    static components = { McpAppIcon };
+    static components = { McpAppIcon, McpAppGrid };
 
     setup() {
         this.state = useState({
@@ -26,6 +27,7 @@ export class McpDash extends Component {
             pinned: false,    /* закачен вляво: стои постоянно, съдържанието се измества */
             autoHide: false,  /* само при закачен: прибира се до ръба, показва се при посочване */
             peek: false,      /* автоскрит док, временно показан */
+            gridOpen: false,  /* „Покажи приложенията“ — решетката на цял екран */
         });
         this.appsScroll = useRef("appsScroll");
         this.dock = useRef("dock");
@@ -239,6 +241,28 @@ export class McpDash extends Component {
     onLock() {
         this.state.appsOpen = false;
         window.dispatchEvent(new CustomEvent("mcp-screensaver-start"));
+    }
+
+    get showAppsTitle() {
+        return _t("Show Applications");
+    }
+
+    /* Бутонът „Покажи приложенията“: прибира модала на дока и отваря
+       решетката на цял екран; второ натискане я затваря. */
+    onShowApps() {
+        this.state.appsOpen = false;
+        this.state.peek = false;
+        this.state.hoveredAppName = "";
+        this.state.gridOpen = !this.state.gridOpen;
+    }
+
+    onCloseGrid() {
+        this.state.gridOpen = false;
+    }
+
+    onGridSelect(app) {
+        this.state.gridOpen = false;
+        this.onAppClick(app);
     }
 
     onToggleAutoHide() {

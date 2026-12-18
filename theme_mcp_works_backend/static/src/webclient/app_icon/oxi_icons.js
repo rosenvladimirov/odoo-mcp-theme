@@ -10,6 +10,7 @@ export const OXI_APPS = {
     "l10n_bg_api_nra.menu_nra_root": "87-tax-declarations",
     "l10n_bg_bank_wallet.crypto_wallet_menu_root": "88-crypto-wallet",
     "l10n_bg_erp_net_base.menu_erpnet_base_root": "89-fiscal-printer",
+    "l10n_bg_erp_net_fp_fleet.menu_root_fleet": "78-iot",
     "l10n_bg_ai_billing.menu_ai_billing_root": "90-ai-billing",
     "crm.crm_menu_root": "11-crm",
     "sale.sale_menu_root": "12-sales",

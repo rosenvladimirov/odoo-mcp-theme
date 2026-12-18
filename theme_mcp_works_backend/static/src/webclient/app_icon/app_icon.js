@@ -127,6 +127,8 @@ export const APP_ICONS = {
     "l10n_bg_telegram_bot.l10n_bg_telegram_menu_root": ["fa-telegram", "work"],
     "ai_agent_console.menu_ai_agent_root": ["fa-magic", "work"],
     "l10n_bg_erp_net_base.menu_erpnet_base_root": ["fa-print", "finance"],
+    // флотът на ErpNet.FP проксита и устройствата им (Росен, 18.12)
+    "l10n_bg_erp_net_fp_fleet.menu_root_fleet": ["fa-server", "ops"],
     // ── o-experts ────────────────────────────────────────────────
     "oexperts_fsm.menu_fsm_root": ["fa-map-marker", "ops"],
     "oexperts_station.menu_station_root": ["fa-tablet", "ops"],
@@ -197,9 +199,10 @@ export class McpAppIcon extends Component {
         if (session.mcp_app_icons === "odoo") {
             return null;
         }
-        // картата на темата, иначе ключът `mcp_icon` от манифеста на модула
-        // (сървърът го слага в менюто като `mcpIcon`, виж ir_ui_menu.py)
-        return APP_ICONS[this.props.app.xmlid] || this.props.app.mcpIcon || null;
+        // ключът `mcp_icon` от манифеста на модула (сървърът го слага в
+        // менюто като `mcpIcon`, виж ir_ui_menu.py) бие картата на темата —
+        // авторът на модула решава; картата APP_ICONS е отстъпът (Росен, 18.12)
+        return this.props.app.mcpIcon || APP_ICONS[this.props.app.xmlid] || null;
     }
 
     get glyph() {

@@ -90,6 +90,16 @@
 
             <!-- Закачане и автоскриване (решетката е модал — там няма закачане) -->
             <div t-if="state.viewMode !== 2" class="mcp_dash_footer">
+                <!-- „Покажи приложенията“ (като в GNOME Shell): решетка на цял екран -->
+                <button type="button"
+                        class="mcp_dash_footer_btn mcp_dash_show_apps"
+                        t-att-class="{ 'is-on': state.gridOpen }"
+                        t-att-title="showAppsTitle"
+                        t-att-aria-label="showAppsTitle"
+                        t-att-aria-pressed="state.gridOpen ? 'true' : 'false'"
+                        t-on-click.stop="onShowApps">
+                    <i class="oi oi-apps" aria-hidden="true"/>
+                </button>
                 <button type="button"
                         class="mcp_dash_footer_btn mcp_dash_pin"
                         t-att-class="{ 'is-on': state.pinned }"
@@ -124,6 +134,13 @@
             </div>
 
         </nav>
+
+        <!-- решетката на цял екран; иконите са McpAppIcon (иконсетът на темата) -->
+        <McpAppGrid t-if="state.gridOpen"
+                    apps="state.apps"
+                    currentAppId="state.currentAppId"
+                    onSelect.bind="onGridSelect"
+                    onClose.bind="onCloseGrid"/>
     </t>
 
 </templates>

@@ -5,7 +5,7 @@
     "summary": "Community-edition navigation shell for the MCP Works backend "
                "theme — vertical Dash dock, apps trigger, breadcrumb strip, "
                "actions panel, desktop",
-    "version": "19.0.1.252.2",
+    "version": "19.0.1.253.0",
     "category": "Themes/Backend",
     "author": "Rosen Vladimirov, BL Consulting",
     "maintainers": ["rosen-vladimirov"],
@@ -61,6 +61,12 @@
                 "theme_mcp_works_backend_ce/static/src/scss/show_desktop.scss",
                 "theme_mcp_works_backend_ce/static/src/scss/form_splitter.scss",
             ),
+            # решетката „Покажи приложенията“ — след стиловете на черупката
+            (
+                "after",
+                "theme_mcp_works_backend_ce/static/src/scss/form_splitter.scss",
+                "theme_mcp_works_backend_ce/static/src/scss/app_grid.scss",
+            ),
 
             # ── OWL компоненти на черупката ────────────────────────────
             # Пак закотвени: вмъкват се между button_sizing.js и
@@ -79,6 +85,23 @@
                 "after",
                 "theme_mcp_works_backend_ce/static/src/webclient/dash/dash.js",
                 "theme_mcp_works_backend_ce/static/src/webclient/dash/dash.xml",
+            ),
+            # „Покажи приложенията“ — компонентът, който докът отваря
+            # регистърът на последните места (услуга) и решетката
+            (
+                "after",
+                "theme_mcp_works_backend_ce/static/src/webclient/dash/dash.xml",
+                "theme_mcp_works_backend_ce/static/src/webclient/app_grid/recent_places.js",
+            ),
+            (
+                "after",
+                "theme_mcp_works_backend_ce/static/src/webclient/app_grid/recent_places.js",
+                "theme_mcp_works_backend_ce/static/src/webclient/app_grid/app_grid.js",
+            ),
+            (
+                "after",
+                "theme_mcp_works_backend_ce/static/src/webclient/app_grid/app_grid.js",
+                "theme_mcp_works_backend_ce/static/src/webclient/app_grid/app_grid.xml",
             ),
             (
                 "after",

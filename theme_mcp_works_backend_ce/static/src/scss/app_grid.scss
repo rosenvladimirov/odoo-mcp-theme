@@ -1,0 +1,339 @@
+/* MCP Works — „Покажи приложенията“ (McpAppGrid)
+   Решетка на цял екран като app grid-а на GNOME Shell и началното меню на
+   EE: замъглен фон в цвета на страницата, търсене отгоре, големи плочки.
+   Всички размери и цветове са токени на пресета — следва светлия/тъмния
+   режим и радиуса (при scale 0 плочките са квадратни). */
+
+.mcp_app_grid {
+    position: fixed;
+    inset: 0;
+    /* над модала на дока: решетката се отваря от него и го покрива */
+    z-index: calc(var(--mcp-z-modal) + 1);
+    display: flex;
+    flex-direction: column;
+    background: color-mix(in srgb, var(--mcp-bg) 88%, transparent);
+    backdrop-filter: blur(var(--mcp-sp-12));
+    -webkit-backdrop-filter: blur(var(--mcp-sp-12));
+    animation: mcp-app-grid-in var(--mcp-t-slow) both;
+    user-select: none;
+}
+@keyframes mcp-app-grid-in {
+    from { opacity: 0; transform: scale(1.02); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Горе: търсене + затваряне ──────────────────────────────── */
+.mcp_app_grid_head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mcp-sp-12);
+    padding: var(--mcp-sp-40) var(--mcp-sp-24) var(--mcp-sp-20);
+}
+.mcp_app_grid_search {
+    position: relative;
+    /* интерполация: libsass не познава CSS min() с var() и сваля целия бъндъл */
+    width: #{"min(var(--mcp-sp-420), 100%)"};
+    > .fa {
+        position: absolute;
+        left: var(--mcp-sp-14);
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--mcp-ink-3);
+        pointer-events: none;
+    }
+}
+.mcp_app_grid_input {
+    width: 100%;
+    height: var(--mcp-sp-40);
+    padding: 0 var(--mcp-sp-14) 0 var(--mcp-sp-38);
+    font-size: var(--mcp-fs-13);
+    color: var(--mcp-ink);
+    background: var(--mcp-surface);
+    border: var(--mcp-bw-1) solid var(--mcp-rule-strong);
+    border-radius: var(--mcp-r-pill);
+    outline: none;
+    transition: border-color var(--mcp-t-fast), box-shadow var(--mcp-t-fast);
+    &:focus {
+        border-color: var(--mcp-accent);
+        box-shadow: 0 0 0 var(--mcp-bw-2) var(--mcp-accent-soft);
+    }
+    /* браузърният „×“ на type=search — Esc вече чисти */
+    &::-webkit-search-cancel-button { display: none; }
+}
+.mcp_app_grid_close {
+    position: absolute;
+    top: var(--mcp-sp-16);
+    right: var(--mcp-sp-16);
+    width: var(--mcp-sp-36);
+    height: var(--mcp-sp-36);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--mcp-ink-2);
+    background: transparent;
+    border: 0;
+    border-radius: var(--mcp-r-pill);
+    font-size: var(--mcp-sp-18);
+    cursor: pointer;
+    transition: background var(--mcp-t-fast), color var(--mcp-t-fast);
+    &:hover { background: var(--mcp-accent-soft); color: var(--mcp-accent-ink); }
+    &:focus-visible { outline: var(--mcp-bw-2) solid var(--mcp-accent); outline-offset: var(--mcp-bw-1); }
+}
+
+/* ── Последните места (като в GNOME Shell) ──────────────────── */
+/* Ширината на миниатюрата е число (--mcp-thumb-n), регистрирано с @property,
+   за да расте плавно при фокус; от него CSS смята и височината (по
+   пропорцията на мястото), и мащаба на копието вътре (n / ширината на
+   оригинала). Редът пази височината на уголемената миниатюра — плочките
+   отдолу не скачат. */
+@property --mcp-thumb-n {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 168;
+}
+.mcp_app_grid_recent {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--mcp-sp-16);
+    /* височината на уголемената рамка + надписите */
+    min-height: calc(var(--mcp-recent-h) + var(--mcp-sp-48));
+    padding: var(--mcp-sp-4) var(--mcp-sp-24) var(--mcp-sp-12);
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+.mcp_app_grid_place {
+    --mcp-thumb-n: var(--mcp-thumb-w);
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mcp-sp-4);
+    width: calc(var(--mcp-thumb-n) * 1px);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--mcp-ink-2);
+    cursor: pointer;
+    outline: none;
+    transition: --mcp-thumb-n var(--mcp-t-slow);
+
+    &.is-focus { --mcp-thumb-n: var(--mcp-thumb-w-focus); }
+}
+.mcp_app_grid_thumb_frame {
+    position: relative;
+    width: 100%;
+    height: calc(var(--mcp-thumb-n) * var(--mcp-thumb-ratio) * 1px);
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--mcp-bg);
+    border: var(--mcp-bw-1) solid var(--mcp-rule-strong);
+    border-radius: var(--mcp-r-surface);
+    box-shadow: var(--mcp-app-tile-shadow);
+    transition: border-color var(--mcp-t-fast), box-shadow var(--mcp-t-fast);
+}
+.mcp_app_grid_place.is-focus .mcp_app_grid_thumb_frame {
+    border-color: var(--mcp-accent);
+    box-shadow: 0 0 0 var(--mcp-bw-1) var(--mcp-accent), var(--mcp-shadow-modal);
+}
+/* текущото място: акцентна черта под рамката */
+.mcp_app_grid_place.is-current .mcp_app_grid_thumb_frame::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--mcp-sp-3);
+    background: var(--mcp-accent);
+}
+/* място без снимка (след презареждане): иконата на приложението в средата */
+.mcp_app_grid_place.is-empty .mcp_app_grid_thumb_frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .mcp_app_tile { --mcp-app-icon-size: calc(var(--mcp-thumb-n) * 0.28px); }
+}
+.mcp_app_grid_thumb_stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    transform-origin: 0 0;
+    transform: scale(calc(var(--mcp-thumb-n) / var(--mcp-src-w)));
+    /* копието на .o_action_manager запълва сцената като оригинала */
+    > .o_action_manager {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+}
+.mcp_app_grid_thumb_caption {
+    display: flex;
+    gap: var(--mcp-sp-6);
+    align-items: baseline;
+    justify-content: center;
+    max-width: 100%;
+    font-size: var(--mcp-fs-12);
+    white-space: nowrap;
+    overflow: hidden;
+}
+/* при тясно място първо се свива името на приложението — заглавието е по-важно */
+.mcp_app_grid_thumb_app {
+    flex: 0 100 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--mcp-fw-semibold);
+    color: var(--mcp-ink);
+    &::after { content: "·"; margin-left: var(--mcp-sp-6); color: var(--mcp-ink-3); }
+}
+.mcp_app_grid_thumb_title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mcp_app_grid_thumb_time {
+    font-size: var(--mcp-fs-11);
+    color: var(--mcp-ink-3);
+}
+
+/* ── Плочките ───────────────────────────────────────────────── */
+.mcp_app_grid_body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: var(--mcp-sp-8) var(--mcp-sp-24) var(--mcp-sp-48);
+}
+.mcp_app_grid_items {
+    display: grid;
+    /* колоните растат с екрана, като в GNOME; стрелките четат броя им */
+    grid-template-columns: repeat(auto-fill, minmax(var(--mcp-sp-120), 1fr));
+    gap: var(--mcp-sp-16) var(--mcp-sp-8);
+    max-width: var(--mcp-sp-990);
+    margin: 0 auto;
+}
+.mcp_app_grid_item {
+    --mcp-app-grid-icon: var(--mcp-sp-64);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mcp-sp-8);
+    padding: var(--mcp-sp-12) var(--mcp-sp-6);
+    border-radius: var(--mcp-r-surface);
+    color: var(--mcp-ink);
+    text-decoration: none;
+    outline: none;
+    transition: background var(--mcp-t-fast);
+    animation: mcp-item-in 0.22s ease both;
+
+    &:hover, &.is-focus {
+        color: var(--mcp-ink);
+        text-decoration: none;
+        background: var(--mcp-accent-soft);
+    }
+
+    /* трите вида икона на McpAppIcon — еднакъв размер и подложка */
+    .mcp_app_tile {
+        --mcp-app-icon-size: var(--mcp-app-grid-icon);
+        border-radius: var(--mcp-r-surface);
+        box-shadow: var(--mcp-app-tile-shadow);
+        > .fa { font-size: calc(var(--mcp-app-grid-icon) * 0.45); }
+    }
+    > img, .o_app_letter {
+        width: var(--mcp-app-grid-icon);
+        height: var(--mcp-app-grid-icon);
+        padding: var(--mcp-app-tile-pad);
+        background: var(--mcp-app-tile-bg);
+        border-radius: var(--mcp-r-surface);
+        box-shadow: var(--mcp-app-tile-shadow);
+    }
+    .o_app_letter {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--mcp-sp-24);
+        font-weight: var(--mcp-fw-semibold);
+        color: var(--mcp-accent-ink);
+    }
+    &:hover .mcp_app_tile, &:hover > img, &:hover .o_app_letter {
+        box-shadow: var(--mcp-app-tile-shadow-hover);
+    }
+    /* текущото приложение: акцентен пръстен около плочката */
+    &.is-active .mcp_app_tile, &.is-active > img, &.is-active .o_app_letter {
+        box-shadow: 0 0 0 var(--mcp-bw-2) var(--mcp-accent), var(--mcp-app-tile-shadow);
+    }
+}
+.mcp_app_grid_label {
+    max-width: 100%;
+    text-align: center;
+    font-size: var(--mcp-fs-13);
+    font-weight: var(--mcp-fw-medium);
+    line-height: 1.25;
+    /* до два реда, после многоточие */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+/* ── Менютата при търсене ───────────────────────────────────── */
+.mcp_app_grid_menus {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mcp-sp-2);
+    max-width: var(--mcp-sp-585);
+    margin: var(--mcp-sp-24) auto 0;
+}
+.mcp_app_grid_menus_title {
+    padding: 0 var(--mcp-sp-8) var(--mcp-sp-4);
+    font-size: var(--mcp-fs-11);
+    font-weight: var(--mcp-fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--mcp-ink-3);
+}
+.mcp_app_grid_menu {
+    display: flex;
+    align-items: center;
+    gap: var(--mcp-sp-10);
+    padding: var(--mcp-sp-6) var(--mcp-sp-8);
+    border-radius: var(--mcp-r-control);
+    color: var(--mcp-ink);
+    text-decoration: none;
+    outline: none;
+    .mcp_app_tile, > img, .o_app_letter {
+        --mcp-app-icon-size: var(--mcp-sp-26);
+        width: var(--mcp-sp-26);
+        height: var(--mcp-sp-26);
+        flex-shrink: 0;
+    }
+    &:hover, &.is-focus {
+        color: var(--mcp-ink);
+        text-decoration: none;
+        background: var(--mcp-accent-soft);
+    }
+}
+.mcp_app_grid_menu_path {
+    font-size: var(--mcp-fs-13);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mcp_app_grid_empty {
+    text-align: center;
+    padding-top: var(--mcp-sp-48);
+    color: var(--mcp-ink-3);
+    font-size: var(--mcp-fs-13);
+}
+
+@media (max-width: 575.98px) {
+    .mcp_app_grid_items { grid-template-columns: repeat(auto-fill, minmax(var(--mcp-sp-88), 1fr)); }
+    .mcp_app_grid_item { --mcp-app-grid-icon: var(--mcp-sp-48); }
+}
+
+/* бутонът в дока е .mcp_dash_footer_btn — стилът му (и is-on) е в dash.scss */

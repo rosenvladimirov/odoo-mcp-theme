@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Rosen Vladimirov <vladimirov.rosen@gmail.com>
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+
+    <!-- Решетката „Покажи приложенията“: слой на цял екран — търсене,
+         последните места, плочките, а при търсене и менютата.
+         data-nav е индексът в общото поле за избор (места → плочки → менюта).
+         data-mcp-no-size: button_sizing.js да не пипа бутоните вътре. -->
+    <t t-name="theme_mcp_works_backend.McpAppGrid">
+        <div class="mcp_app_grid d-print-none" role="dialog" aria-modal="true"
+             t-att-aria-label="placeholder" data-mcp-no-size="" t-ref="root"
+             t-on-click="onBackdropClick">
+            <div class="mcp_app_grid_head">
+                <div class="mcp_app_grid_search">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <input type="search" class="mcp_app_grid_input" t-ref="search"
+                           t-att-placeholder="placeholder" t-att-aria-label="placeholder"
+                           autocomplete="off" spellcheck="false"
+                           t-model="state.query" t-on-input="onInput"/>
+                </div>
+                <button type="button" class="mcp_app_grid_close"
+                        t-att-title="closeTitle" t-att-aria-label="closeTitle"
+                        t-on-click.stop="() => this.props.onClose()">
+                    <i class="fa fa-times" aria-hidden="true"/>
+                </button>
+            </div>
+
+            <!-- последните места (като в GNOME Shell): отляво надясно, най-новото
+                 първо; избраното расте. При търсене се скрива с клас, не с
+                 t-if: рамките с копията остават в DOM -->
+            <div t-if="places.length" class="mcp_app_grid_recent"
+                 t-att-class="{ 'd-none': searching }"
+                 t-att-style="recentRowStyle">
+                <t t-foreach="places" t-as="place" t-key="place.key">
+                    <t t-set="papp" t-value="placeApp(place)"/>
+                    <button type="button" class="mcp_app_grid_place"
+                            t-att-data-nav="searching ? undefined : place_index"
+                            t-att-class="{
+                                'is-focus': !searching and place_index === state.focus,
+                                'is-current': place.key === currentKey,
+                                'is-empty': !place.snapshot,
+                            }"
+                            t-att-style="thumbStyle(place)"
+                            t-att-title="place.title"
+                            t-on-click.stop="() => this.openPlace(place)"
+                            t-on-mousemove="(ev) => this.onItemMouseMove(place_index, ev)">
+                        <div class="mcp_app_grid_thumb_frame" t-att-data-key="place.key">
+                            <!-- без снимка (след презареждане): иконата на приложението -->
+                            <McpAppIcon t-if="!place.snapshot and papp" app="papp"/>
+                        </div>
+                        <div class="mcp_app_grid_thumb_caption">
+                            <span t-if="papp and papp.name !== place.title" class="mcp_app_grid_thumb_app" t-esc="papp.name"/>
+                            <span class="mcp_app_grid_thumb_title" t-esc="place.title"/>
+                        </div>
+                        <div class="mcp_app_grid_thumb_time" t-esc="placeTime(place)"/>
+                    </button>
+                </t>
+            </div>
+
+            <div class="mcp_app_grid_body">
+                <div t-if="apps.length" class="mcp_app_grid_items" role="listbox">
+                    <t t-foreach="apps" t-as="app" t-key="app.id">
+                        <t t-set="nav" t-value="recent.length + app_index"/>
+                        <a href="#" class="mcp_app_grid_item" role="option" t-att-data-nav="nav"
+                           t-att-class="{
+                               'is-focus': nav === state.focus,
+                               'is-active': app.id === props.currentAppId,
+                           }"
+                           t-att-aria-selected="nav === state.focus ? 'true' : 'false'"
+                           t-on-click.prevent.stop="() => this.props.onSelect(app)"
+                           t-on-mousemove="(ev) => this.onItemMouseMove(nav, ev)">
+                            <McpAppIcon app="app"/>
+                            <span class="mcp_app_grid_label" t-esc="app.name"/>
+                        </a>
+                    </t>
+                </div>
+
+                <!-- при търсене: и менютата, с пътя им -->
+                <div t-if="menus.length" class="mcp_app_grid_menus" role="listbox">
+                    <div class="mcp_app_grid_menus_title" t-esc="menusLabel"/>
+                    <t t-foreach="menus" t-as="entry" t-key="entry.id">
+                        <t t-set="nav" t-value="recent.length + apps.length + entry_index"/>
+                        <a href="#" class="mcp_app_grid_menu" role="option" t-att-data-nav="nav"
+                           t-att-class="{ 'is-focus': nav === state.focus }"
+                           t-att-aria-selected="nav === state.focus ? 'true' : 'false'"
+                           t-on-click.prevent.stop="() => this.openMenu(entry)"
+                           t-on-mousemove="(ev) => this.onItemMouseMove(nav, ev)">
+                            <McpAppIcon app="entry.app"/>
+                            <span class="mcp_app_grid_menu_path" t-esc="entry.path"/>
+                        </a>
+                    </t>
+                </div>
+
+                <div t-if="!apps.length and !menus.length" class="mcp_app_grid_empty" t-esc="noResults"/>
+            </div>
+        </div>
+    </t>
+
+</templates>
