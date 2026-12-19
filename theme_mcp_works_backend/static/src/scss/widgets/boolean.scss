@@ -126,11 +126,16 @@
     /* Pressed — subtle squish for tactile feedback */
     &:active { transform: scale(0.92); }
 
-    /* Disabled */
+    /* Disabled. Сивият фон е само за НЕотметнатото: на отметнатото той
+       покриваше акцента и бялата отметка изчезваше — readonly булево с True
+       се виждаше празно (демото на станцията, 19.12). Отметнатото само избледнява. */
     &:has(input:disabled),
     &.o_checkbox_disabled {
         opacity: 0.55;
         cursor: not-allowed;
+    }
+    &:has(input:disabled):not(:has(input:checked)):not(:has(input:indeterminate)):not(.o_checkbox_checked):not(.o_checkbox_indeterminate),
+    &.o_checkbox_disabled:not(:has(input:checked)):not(:has(input:indeterminate)):not(.o_checkbox_checked):not(.o_checkbox_indeterminate) {
         background: var(--mcp-paper-deep);
 
         &:hover { border-color: var(--mcp-rule-strong); background: var(--mcp-paper-deep); }
@@ -250,9 +255,12 @@ input[type="checkbox"].form-check-input,
         }
     }
 
+    /* сивият фон само за неотметнатото — виж бележката при .o_checkbox */
     &:disabled {
         opacity: 0.55;
         cursor: not-allowed;
+    }
+    &:disabled:not(:checked):not(:indeterminate) {
         background: var(--mcp-paper-deep);
     }
 }

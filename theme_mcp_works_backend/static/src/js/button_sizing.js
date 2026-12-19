@@ -160,7 +160,12 @@ function sizeOne(btn, H) {
     const stamp = H + ":" + type;
     if (btn.dataset.mcpBtnSized === stamp) return;        // already current
     /* Reference the published :root vars — never a raw px (Rosen). */
-    btn.style.setProperty("height", "var(--mcp-btn-h-live)", "important");
+    /* многоредовите (виж relaxTall) пазят само min-height — височината им е по съдържание */
+    if (btn.dataset.mcpBtnTall) {
+        btn.style.removeProperty("height");
+    } else {
+        btn.style.setProperty("height", "var(--mcp-btn-h-live)", "important");
+    }
     btn.style.setProperty("min-height", "var(--mcp-btn-h-live)", "important");
     if (type === "square") {
         btn.style.setProperty("width", "var(--mcp-btn-w-sq)", "important");
@@ -245,12 +250,30 @@ function tagStatLabels() {
     });
 }
 
+/* Многоредовите бутони (19.12, демото на станцията): машините в лявата
+   колона на oexperts_station носят име, бригада и операция на три реда; с
+   фиксираната височина текстът излизаше навън и машините се застъпваха.
+   Вместо всеки модул да си маркира бутоните с [data-mcp-no-size], темата сама
+   познава бутон, чието съдържание не се побира във височината ѝ, и му оставя
+   само min-height — расте по съдържанието, а не по-нисък от останалите.
+   Четенето е след записите на целия пас (едно преизчисляване на страницата);
+   флагът е траен — бутон с min-height изглежда като фиксирания, ако се смали. */
+function relaxTall() {
+    document.querySelectorAll("[data-mcp-btn-sized]:not([data-mcp-btn-tall])").forEach((b) => {
+        if (b.scrollHeight > b.clientHeight + 1) {
+            b.dataset.mcpBtnTall = "1";
+            b.style.removeProperty("height");
+        }
+    });
+}
+
 function processAll() {
     tagTruncatedTitles();
     tagStatLabels();
     const H = baseButtonHeight();
     if (!publishVars(H)) return;
     document.querySelectorAll(MANAGED).forEach((b) => sizeOne(b, H));
+    relaxTall();
 }
 
 let pending = false;
