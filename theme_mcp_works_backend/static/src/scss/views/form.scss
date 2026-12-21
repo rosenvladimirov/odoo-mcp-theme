@@ -674,8 +674,17 @@
 .o_form_view .o_field_widget.o_field_invalid {
     border-bottom-color: transparent;
 }
-.o_form_view .o_form_editable .o_field_widget:hover:not(:focus-within):not(.o_field_invalid):not(.o_readonly_modifier) {
-    border-bottom-color: var(--mcp-control-border) !important;
+/* 21.12.2026 (Клаудчо): линията при ховер е само върху самия .o_input, както в
+   ядрото (web form_controller.scss:187) и в EE (не го променя). Досега правилото
+   беше върху обвивката .o_field_widget и линия получаваше ВСЯКО поле — отметки,
+   радио, звездички, снимки, html, цвят (Росен: „НЕ ТРЯБВА ДА Е за всички типове“).
+   Рисува се с inset сянка като фокуса в inputs.scss: там .o_input е border: none,
+   а рамка при ховер би мръднала реда. Вложеният .o_input на таговете е без линия
+   (ядрото: fields.scss:61); o2m пази замразения си пунктир по-долу. Наслагването
+   на валутата е pe-none и никога не е :hover — линия получава истинският input. */
+.o_form_view .o_form_editable .o_field_widget:not(.o_field_invalid):not(.o_readonly_modifier)
+    .o_input:hover:not(:focus):not([type="checkbox"]):not([type="radio"]):not(.o_input .o_input):not(.o_field_x2many *) {
+    box-shadow: inset 0 calc(-1 * var(--mcp-bw-1)) 0 0 var(--mcp-control-border) !important;
 }
 /* ЗАМРАЗЕНО (план 4-А.6): o2m таблицата във формата е огледало на списъка
    и решението за нея е заедно със списъка. Връщаме ѝ досегашния вид —

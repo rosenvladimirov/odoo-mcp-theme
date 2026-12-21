@@ -32,4 +32,16 @@
     min-width: var(--mcp-sp-80);
 }
 
+/* 21.12.2026 (Клаудчо): ядрото рисува символа на валутата в наслагване
+   span.o_input.position-absolute.pe-none (monetary_field.xml:7; същото и при
+   свойствата, property_value.xml:46) над истинския input. Позиционираният елемент
+   се рисува отгоре, а плътният фон на .o_input от inputs.scss покриваше сумата —
+   в Настройки > Покупки „Минимална сума“ се виждаше само „$“. Ядрото разчита на
+   прозрачен фон ($o-input-bg: transparent); във формата го спасяваше правилото
+   за .o_inner_group в form.scss, извън групите (Настройки, диалози) — не. */
+span.o_input.position-absolute.pe-none {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
 /* View-scoped alignment + tabular nums live in views/list.scss */
