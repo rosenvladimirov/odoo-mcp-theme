@@ -236,11 +236,18 @@ function tagStatLabels() {
             }
         });
         // вариант (б) statinfo: етикетът е .o_stat_text до числото
-        const label = btn.querySelector(".o_stat_text, .mcp_stat_label");
-        if (!label) return;
-        const cut = label.scrollHeight > label.clientHeight + 1 || label.scrollWidth > label.clientWidth + 1;
+        // вариант (в) бутон само със string=: голият <span> до иконата (21.12)
+        // вариант (г) прогнозата: две колони (числа | надписи), надписите се режат с … —
+        // подсказката е целият текст на бутона: „0,00 Под ръка 0,00 прогнозирано“ (21.12)
+        const cols = btn.querySelectorAll(":scope > .d-flex > .o_stat_info.align-items-start > .o_stat_value");
+        const isCut = (e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1;
+        const label = cols.length ? null : btn.querySelector(".o_stat_text, .mcp_stat_label, :scope > span:not([class])");
+        if (!label && !cols.length) return;
+        const cut = label ? isCut(label) : [...cols].some(isCut);
         if (cut) {
-            const full = (label.textContent || "").trim();
+            const txt = (e) => (e.textContent || "").replace(/\s+/g, " ").trim();
+            const nums = [...btn.querySelectorAll(":scope > .d-flex > .o_stat_info.align-items-end > .o_stat_value")];
+            const full = label ? txt(label) : [...cols].map((c, i) => [nums[i] && txt(nums[i]), txt(c)].filter(Boolean).join(" ")).join(" · ");
             if (full && btn.getAttribute("title") !== full) btn.setAttribute("title", full);
             btn.dataset.mcpTitle = "1";
         } else if (btn.dataset.mcpTitle) {

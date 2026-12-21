@@ -459,7 +459,11 @@
    реда и се реже с … (с число отдолу — един ред, виж по-долу). Пълното име
    е в title (button_sizing.js tagStatLabels). Голият текст на етикета JS-ът
    го обвива в .mcp_stat_label, за да може да се реже по редове. */
-.o_form_view .o-form-buttonbox .oe_stat_button:is(:has(.o_stat_info), :has(.o_stat_text)) {
+/* 21.12.2026 (Клаудчо): + бутон само със string= (`<i>` + гол `<span>`, без
+   .o_stat_info) — „Капацитет за съхранение“ във формата на вариант
+   (stock product_views.xml:411). Без това правило той беше по съдържание (228px)
+   и излизаше над „Повече“ (Росен, rv-mod, D-0003). */
+.o_form_view .o-form-buttonbox .oe_stat_button:is(:has(.o_stat_info), :has(.o_stat_text), :has(> span:not([class]))) {
     width: var(--mcp-stat-btn-fixed-w) !important;
     min-width: 0 !important;
     max-width: var(--mcp-stat-btn-fixed-w) !important;
@@ -483,6 +487,16 @@
     text-align: left;
     line-height: var(--mcp-lh-tight, 1.15);
 }
+/* голият етикет на бутон само със string= — същото рязане на два реда и
+   размерът на етикетите в съседните бутони (o_stat_text: 12px) */
+.o_form_view .o-form-buttonbox .oe_stat_button > span:not([class]) {
+    font-size: var(--mcp-fs-10);
+    min-width: 0;
+    flex: 1 1 auto;
+    text-align: left;
+    line-height: var(--mcp-lh-tight, 1.15);
+}
+.o_form_view .o-form-buttonbox .oe_stat_button > span:not([class]),
 .o_form_view .o-form-buttonbox .oe_stat_button:is(:has(.o_stat_info), :has(.o_stat_text)) :is(.o_stat_text, .mcp_stat_label) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -503,6 +517,35 @@
     line-clamp: none;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+/* 21.12.2026 (Клаудчо): бутонът за прогнозата (stock action_*forecast_report)
+   е в две колони — числата (под ръка, прогнозирано) и надписите им — в
+   `.d-flex.flex-row`. Колоните не се свиваха и съдържанието излизаше от двете
+   страни на 140px бутон: режеше иконата отляво и „прогнозирано“ отдясно
+   (Росен, rv-mod, D-0003). Числата остават цели, надписите се режат с …;
+   второто число (o_field_float) е mono като първото (statinfo). */
+.o_form_view .o-form-buttonbox .oe_stat_button > .d-flex:has(> .o_stat_info) {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+.o_form_view .o-form-buttonbox .oe_stat_button > .d-flex > .o_stat_info.align-items-end {
+    flex: 0 0 auto;
+}
+.o_form_view .o-form-buttonbox .oe_stat_button > .d-flex > .o_stat_info.align-items-start {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+.o_form_view .o-form-buttonbox .oe_stat_button > .d-flex > .o_stat_info.align-items-start > .o_stat_value {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.o_form_view .o-form-buttonbox .oe_stat_button > .d-flex > .o_stat_info.align-items-end .o_field_widget > span {
+    font-family: var(--mcp-font-mono);
 }
 /* еднаква височина на целия ред умни бутони */
 .o_form_view .o-form-buttonbox:has(.o_stat_info, .o_stat_text) {
