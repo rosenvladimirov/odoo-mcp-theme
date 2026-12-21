@@ -85,7 +85,9 @@
     font-size: var(--mcp-fs-11) !important;
     font-weight: 600 !important;
     letter-spacing: 0.10em !important;
-    text-transform: uppercase !important;
+    /* 21.12.2026 (Росен): имената на приложенията с главна само първата буква,
+       както ги дава Odoo („Общи настройки“), не изцяло с главни */
+    text-transform: none !important;
     border-radius: 0 !important;
     border-left: var(--mcp-sp-2) solid transparent;
     cursor: pointer;
