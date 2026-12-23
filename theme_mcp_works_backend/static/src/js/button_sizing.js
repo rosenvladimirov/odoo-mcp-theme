@@ -80,6 +80,10 @@ const MANAGED = ".btn, .o_searchview_dropdown_toggler";
  *   - anything opted out with [data-mcp-no-size] */
 const EXCLUDE =
     ".oe_stat_button, .o-form-buttonbox .btn," +
+    /* бутонът за превод („BG“ в преводимите полета) — с размера на кода на
+       езика; 91px минимум за правоъгълен бутон го правеше двойно по-широк и
+       „BG“ стоеше вляво (Росен, 23.12.2026) */
+    ".btn.o_field_translate," +
     /* бутоните в заглавие с черта („Зареждане на шаблон“, „Ново ДС“) — с
        височината на текста; 33px ги сваляше върху чертата (Rosen, 23.10) */
     ".o_horizontal_separator .btn," +
